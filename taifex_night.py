@@ -18,6 +18,8 @@ import csv
 import io
 import json
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -66,7 +68,10 @@ def log(msg: str) -> None:
         pass
 
 
-def post_csv(url: str, params: dict) -> list[list[str]]:
+RETRY_WAITS = (15, 45, 90)  # 失敗後依序等幾秒再試；共試 4 次
+
+
+def _post_csv_once(url: str, params: dict) -> list[list[str]]:
     data = urllib.parse.urlencode(params).encode()
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -75,6 +80,24 @@ def post_csv(url: str, params: dict) -> list[list[str]]:
     if text.lstrip().startswith("<"):
         raise RuntimeError(f"期交所回傳 HTML 而非 CSV（{url}）")
     return [row for row in csv.reader(io.StringIO(text)) if row]
+
+
+def post_csv(url: str, params: dict) -> list[list[str]]:
+    """期交所偶爾回 5xx（如 520）或逾時，暫時性錯誤自動重試。"""
+    for attempt, wait in enumerate((*RETRY_WAITS, None), start=1):
+        try:
+            return _post_csv_once(url, params)
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429 or wait is None:
+                raise
+            err = e
+        except (urllib.error.URLError, TimeoutError, ConnectionError, RuntimeError) as e:
+            if wait is None:
+                raise
+            err = e
+        log(f"第 {attempt} 次抓取失敗：{err!r}，{wait} 秒後重試")
+        time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def num(s: str) -> float | None:
