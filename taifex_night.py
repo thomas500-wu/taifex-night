@@ -350,7 +350,7 @@ ul{{padding-left:20px;margin:6px 0}}
 </div>
 
 <div class="card hero">
-  <div class="label">給 {d_obj:%m/%d}（{wd}）日盤用　·　夜盤 {prev_obj:%m/%d} 15:00 → {d_obj:%m/%d} 05:00　·　近月 {latest["month"]}</div>
+  <div class="label">給 {d_obj:%m/%d}（{wd}）日盤用　·　夜盤 {prev_obj:%m/%d} 15:00 → {prev_obj + timedelta(days=1):%m/%d} 05:00　·　近月 {latest["month"]}</div>
   <div class="scen">{s["name"] if s else "無明確劇本"}</div>
   <div class="advice">{s["advice"] if s else "夜盤或外資淨額為 0，無法歸類。"}</div>
   <div class="strength">訊號強度 <span class="dots">{'●' * latest['strength']}{'○' * (3 - latest['strength'])}</span>　{strength_txt}</div>
@@ -425,8 +425,11 @@ def main() -> int:
     today = datetime.now(TW).date()
     start = today - timedelta(days=HISTORY_DAYS)
     try:
-        fut = fetch_futures(start, today)
-        foreign = fetch_foreign_ah(start, today)
+        # 週五／連假前的夜盤記在「下一個交易日」，週末時那天還在未來，所以期貨往後多查兩週
+        # （期貨 API 接受未來日期）；外資 API 不接受超過最新交易日的日期，改用期貨查到的最新日。
+        fut = fetch_futures(start, today + timedelta(days=14))
+        last = max((datetime.strptime(d, "%Y/%m/%d").date() for d in fut), default=today)
+        foreign = fetch_foreign_ah(start, max(today, last))
     except Exception as e:  # 網路錯誤：保留舊頁面
         log(f"抓取失敗：{e!r}")
         if CACHE.exists():
