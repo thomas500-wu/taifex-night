@@ -272,7 +272,7 @@ def render(rows: list[dict], st: dict, fetched_at: datetime) -> str:
     bt_rows = []
     for k, sc in SCENARIOS.items():
         a, b = st["by"][k], st["strong"][k]
-        bt_rows.append(f'''<tr class="t-{sc["tone"]}"><td><b>{sc["name"]}</b><div class="muted small">{sc["cond"]}</div></td>
+        bt_rows.append(f'''<tr class="t-{sc["tone"]}"><td><b style="color:var(--{sc["tone"]})">{sc["name"]}</b><div class="muted small">{sc["cond"]}</div></td>
           <td class="n">{a["n"]}</td><td class="n">{pct(a["open_hit"], a["open_n"])}</td><td class="n">{pct(a["trend_hit"], a["trend_n"])}</td>
           <td class="n">{b["n"]}</td><td class="n">{pct(b["trend_hit"], b["trend_n"])}</td></tr>''')
 
