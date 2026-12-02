@@ -295,11 +295,11 @@ def render(rows: list[dict], st: dict, fetched_at: datetime) -> str:
 
     rc = st["recent"]
     rc_by = "　".join(
-        f'{sc["name"][:3]} 跳空 {pct(st["recent_by"][k]["open_hit"], st["recent_by"][k]["open_n"])}・收−開 {pct(st["recent_by"][k]["trend_hit"], st["recent_by"][k]["trend_n"])}'
+        f'{sc["name"][:3]} 跳空 {pct(st["recent_by"][k]["open_hit"], st["recent_by"][k]["open_n"])}・收盤−開盤 {pct(st["recent_by"][k]["trend_hit"], st["recent_by"][k]["trend_n"])}'
         for k, sc in SCENARIOS.items())
     recent_html = f'''<div class="grid" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">
   <div class="card metric"><div class="k">開盤跳空勝率</div><div class="v">{pct(rc["open_hit"], rc["open_n"])}</div><div class="d">{rc["open_hit"]} / {rc["open_n"]} 天命中</div></div>
-  <div class="card metric"><div class="k">收−開勝率</div><div class="v">{pct(rc["trend_hit"], rc["trend_n"])}</div><div class="d">{rc["trend_hit"]} / {rc["trend_n"]} 天命中</div></div>
+  <div class="card metric"><div class="k">收盤−開盤勝率</div><div class="v">{pct(rc["trend_hit"], rc["trend_n"])}</div><div class="d">{rc["trend_hit"]} / {rc["trend_n"]} 天命中</div></div>
 </div>
 <div class="muted small" style="margin:-4px 0 10px">各劇本：{rc_by}。還沒有結果的日子不計入；沒有劇本的日子只算開盤跳空。</div>'''
 
@@ -416,7 +416,7 @@ ul{{padding-left:20px;margin:6px 0}}
 {recent_html}
 <div class="card tbl-wrap">
 <table>
-<tr><th>交易日</th><th class="n">夜盤漲跌</th><th class="n">量占比</th><th class="n">外資淨額</th><th>劇本 / 強度</th><th class="n">開盤跳空</th><th class="n">收−開</th></tr>
+<tr><th>交易日</th><th class="n">夜盤漲跌</th><th class="n">量占比</th><th class="n">外資淨額</th><th>劇本 / 強度</th><th class="n">開盤跳空</th><th class="n">收盤−開盤</th></tr>
 {''.join(hist)}
 </table>
 <div class="muted small" style="margin-top:8px">粗體 = 該項達門檻（300 點 / 30% / 1000 口）。✓✗ = 是否符合預期。</div>
