@@ -294,14 +294,17 @@ def render(rows: list[dict], st: dict, fetched_at: datetime) -> str:
         </tr>''')
 
     rc = st["recent"]
-    rc_by = "　".join(
-        f'{sc["name"][:3]} 跳空 {pct(st["recent_by"][k]["open_hit"], st["recent_by"][k]["open_n"])}・收盤−開盤 {pct(st["recent_by"][k]["trend_hit"], st["recent_by"][k]["trend_n"])}'
-        for k, sc in SCENARIOS.items())
-    recent_html = f'''<div class="grid" style="grid-template-columns:repeat(2,1fr);margin:0 0 12px">
-  <div class="card metric"><div class="k">開盤跳空勝率</div><div class="v">{pct(rc["open_hit"], rc["open_n"])}</div><div class="d">{rc["open_hit"]} / {rc["open_n"]} 天命中</div></div>
-  <div class="card metric"><div class="k">收盤−開盤勝率</div><div class="v">{pct(rc["trend_hit"], rc["trend_n"])}</div><div class="d">{rc["trend_hit"]} / {rc["trend_n"]} 天命中</div></div>
+    def by_scen(hit_key, n_key):
+        return "".join(
+            f'<div style="color:var(--{sc["tone"]})"><div class="small">{sc["name"][:3]}</div>'
+            f'<b style="font-size:18px">{pct(st["recent_by"][k][hit_key], st["recent_by"][k][n_key])}</b></div>'
+            for k, sc in SCENARIOS.items())
+    sub = 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);text-align:center;font-variant-numeric:tabular-nums'
+    recent_html = f'''<div class="grid grid2" style="margin:0 0 12px">
+  <div class="card metric"><div class="k">開盤跳空勝率</div><div class="v">{pct(rc["open_hit"], rc["open_n"])}</div><div class="d">{rc["open_hit"]} / {rc["open_n"]} 天命中</div><div style="{sub}">{by_scen("open_hit", "open_n")}</div></div>
+  <div class="card metric"><div class="k">收盤−開盤勝率</div><div class="v">{pct(rc["trend_hit"], rc["trend_n"])}</div><div class="d">{rc["trend_hit"]} / {rc["trend_n"]} 天命中</div><div style="{sub}">{by_scen("trend_hit", "trend_n")}</div></div>
 </div>
-<div class="muted small" style="margin:-4px 0 10px">各劇本：{rc_by}。還沒有結果的日子不計入；沒有劇本的日子只算開盤跳空。</div>'''
+<div class="muted small" style="margin:-4px 0 10px">還沒有結果的日子不計入；沒有劇本的日子只算開盤跳空。</div>'''
 
     big = st["big"]
     first_date = rows[0]["date"]
@@ -330,6 +333,7 @@ h1{{font-size:20px;margin:0}} h2{{font-size:16px;margin:32px 0 10px}}
 .hero .scen{{font-size:28px;font-weight:800;color:var(--{tone});margin:4px 0}}
 .hero .advice{{font-size:16px}}
 .grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}}
+.grid2{{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){{.grid{{grid-template-columns:1fr}}}}
 .metric .k{{font-size:13px;color:var(--muted)}}
 .metric .v{{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}}
